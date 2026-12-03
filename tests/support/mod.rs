@@ -39,6 +39,8 @@ fn ca() -> CertifiedIssuer<'static, KeyPair> {
 
 impl Pki {
     pub fn generate() -> Self {
+        // The client builds its TLS on the process's default provider and panics when none is installed.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let server_ca = ca();
         let server_key = KeyPair::generate().unwrap();
         let mut server_params = CertificateParams::new(vec!["127.0.0.1".to_string()]).unwrap();
@@ -65,7 +67,7 @@ impl Pki {
     }
 
     fn server_config(&self) -> rustls::ServerConfig {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut roots = rustls::RootCertStore::empty();
         roots.add(self.client_ca.clone()).unwrap();
         let verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(

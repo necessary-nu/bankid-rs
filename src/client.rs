@@ -82,6 +82,11 @@ impl BankID {
     /// Create and initialize a [`BankID`] using the given configuration.
     ///
     /// The client trusts only the CA certificates in [`Config::ca`] and follows no redirects.
+    ///
+    /// # Panics
+    ///
+    /// The client's TLS runs on the process's default rustls `CryptoProvider`, which this crate leaves to the binary:
+    /// install one (`CryptoProvider::install_default`) before calling this, or it panics.
     pub fn new(config: Config) -> Result<Self, InitError> {
         let Config {
             identity,

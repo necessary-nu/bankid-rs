@@ -11,6 +11,10 @@ The client is built from a `Config` holding the RP API base URL, the CA certific
 certificate, and the relying party's client identity. `Config::prod` and `Config::test` hold BankID's published
 endpoints and CAs; `Config::new` points the client anywhere else, such as a local stand-in for the API.
 
+The client's TLS is rustls on the process's default crypto provider, which the crate does not choose: the binary
+installs one (for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`) before building a
+client.
+
 To learn how to use BankID-rs, please refer to the [documentation](https://docs.rs/crate/bankid-rs/). There are some [examples that may be useful](./examples) as well.
 
 ## Changelog
