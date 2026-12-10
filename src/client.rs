@@ -96,23 +96,19 @@ impl BankID {
             refused_response_headers,
         } = config;
 
-        let mut builder = reqwest::Client::builder()
-            .identity(identity)
-            .tls_built_in_root_certs(false)
-            .redirect(reqwest::redirect::Policy::none());
-
-        let mut anchors = 0;
-        for pem in pem::parse_many(&ca)? {
-            if pem.tag() != "CERTIFICATE" {
-                continue;
-            }
-            let certificate = reqwest::Certificate::from_der(pem.contents())?;
-            builder = builder.add_root_certificate(certificate);
-            anchors += 1;
-        }
-        if anchors == 0 {
+        let anchors = pem::parse_many(&ca)?
+            .iter()
+            .filter(|pem| pem.tag() == "CERTIFICATE")
+            .map(|pem| reqwest::Certificate::from_der(pem.contents()))
+            .collect::<Result<Vec<_>, _>>()?;
+        if anchors.is_empty() {
             return Err(InitError::NoTrustAnchor);
         }
+
+        let mut builder = reqwest::Client::builder()
+            .identity(identity)
+            .tls_certs_only(anchors)
+            .redirect(reqwest::redirect::Policy::none());
 
         if let Some(timeout) = timeout {
             builder = builder.timeout(timeout);
